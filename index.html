@@ -20,10 +20,11 @@ button:focus-visible,a.btn:focus-visible{outline:3px solid #fff;outline-offset:3
 </head>
 <body>
 <div id="ar"></div>
+<div id="hud" style="position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;z-index:4;font-size:12px;color:#ffc454;text-shadow:0 1px 3px #000;pointer-events:none"></div>
 <div id="guide">カードを画面いっぱいに映してください</div>
 <a id="link" class="btn" href="https://www.example.com/" target="_blank" rel="noopener">詳しく見る</a>
 <div id="start">
-  <h1>等高線カードAR</h1>
+  <h1>等高線カードAR <small style="font-size:12px;opacity:.7">v3</small></h1>
   <p>カードをカメラで映すと、山が立ち上がります。映像は端末内だけで処理され、外部には送信されません。</p>
   <button id="go" type="button">カメラを起動する</button>
   <div id="msg" role="status" aria-live="polite"></div>
@@ -57,7 +58,7 @@ async function start() {
   go.disabled = true; msg.textContent = '準備しています…';
   if (!navigator.mediaDevices?.getUserMedia) { msg.textContent = 'このブラウザではカメラが使えません。iPhoneはSafari、AndroidはChromeで開いてください。'; go.disabled = false; return; }
   try {
-    const mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: './targets.mind', filterMinCF: .0002, filterBeta: 20, uiLoading: 'no', uiScanning: 'no', uiError: 'no' });
+    const mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: './targets.mind?v=3', filterMinCF: .0002, filterBeta: 20, uiLoading: 'no', uiScanning: 'no', uiError: 'no' });
     const { renderer, scene, camera } = mindar;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     scene.add(new THREE.HemisphereLight(0xffffff, 0x8899bb, 1.4));
@@ -65,9 +66,9 @@ async function start() {
     const anchor = mindar.addAnchor(0), { g, flag } = build();
     anchor.group.add(g); g.scale.setScalar(.001);
     let t = 0, on = false;
-    anchor.onTargetFound = () => { on = true; t = 0; document.body.classList.add('found'); };
-    anchor.onTargetLost = () => { on = false; document.body.classList.remove('found'); g.scale.setScalar(.001); };
-    await mindar.start(); $('#start').style.display = 'none';
+    anchor.onTargetFound = () => { $('#hud').textContent = 'v3 認識中'; on = true; t = 0; document.body.classList.add('found'); };
+    anchor.onTargetLost = () => { $('#hud').textContent = 'v3 探しています'; on = false; document.body.classList.remove('found'); g.scale.setScalar(.001); };
+    await mindar.start(); $('#start').style.display = 'none'; $('#hud').textContent = 'v3 探しています';
     const clock = new THREE.Clock();
     renderer.setAnimationLoop(() => {
       const dt = clock.getDelta(), e = clock.elapsedTime;
