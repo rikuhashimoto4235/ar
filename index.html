@@ -28,6 +28,12 @@ button:focus-visible,a.btn:focus-visible{outline:3px solid #fff;outline-offset:3
   <button id="go" type="button">カメラを起動する</button>
   <div id="msg" role="status" aria-live="polite"></div>
 </div>
+<script>
+window.__ok=false;
+addEventListener('error',function(e){var m=document.getElementById('msg');if(m&&!window.__ok)m.textContent='読み込みエラー: '+((e.target&&e.target.src)||e.message||'不明');},true);
+addEventListener('unhandledrejection',function(e){var m=document.getElementById('msg');if(m&&!window.__ok)m.textContent='読み込みエラー: '+(e.reason&&e.reason.message||e.reason);});
+setTimeout(function(){if(!window.__ok)document.getElementById('msg').textContent='ライブラリを読み込めていません。通信を確認して再読み込みしてください。';},7000);
+</script>
 <script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","mindar":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"}}
@@ -35,6 +41,7 @@ button:focus-visible,a.btn:focus-visible{outline:3px solid #fff;outline-offset:3
 <script type="module">
 import * as THREE from "three";
 import { MindARThree } from "mindar";
+window.__ok = true;
 const $ = s => document.querySelector(s), go = $('#go'), msg = $('#msg');
 
 function build() {                          // カードの横幅=1、原点は中心
